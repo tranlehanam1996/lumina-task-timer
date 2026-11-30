@@ -278,10 +278,16 @@ class PomodoroTimer:
         return (total - remaining) / total
 
     def to_dict(self) -> Dict[str, Any]:
+        total = self.total_seconds
+        remaining = self.remaining_seconds
+        if remaining < 0:
+            remaining = 0
+        elif remaining > total:
+            remaining = total
         return {
             "config": asdict(self.config),
             "session_type": self.session_type.value,
-            "remaining_seconds": self.remaining_seconds,
+            "remaining_seconds": remaining,
             "completed_work_sessions": self.completed_work_sessions,
             "is_running": self.is_running,
             "is_paused": self.is_paused,
