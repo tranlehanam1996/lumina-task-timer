@@ -164,6 +164,17 @@ class PomodoroTimer:
             f"is_paused={self.is_paused!r})"
         )
 
+    def __str__(self) -> str:
+        return self.__repr__()
+
+    def __copy__(self) -> "PomodoroTimer":
+        """Support :func:`copy.copy` by reusing :meth:`copy`."""
+        return self.copy()
+
+    def __deepcopy__(self, memo: dict) -> "PomodoroTimer":
+        """Support :func:`copy.deepcopy` by reusing :meth:`copy`."""
+        return self.copy()
+
     def start(self) -> None:
         """Start or resume the timer."""
         self.is_paused = False
@@ -174,6 +185,13 @@ class PomodoroTimer:
         if self.is_running:
             self.is_paused = True
             self.is_running = False
+
+    def toggle(self) -> None:
+        """Toggle between running and paused/idle states."""
+        if self.is_running:
+            self.pause()
+        else:
+            self.start()
 
     def reset(self) -> None:
         """Reset to the beginning of a fresh work session."""

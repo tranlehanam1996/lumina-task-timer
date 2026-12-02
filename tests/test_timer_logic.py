@@ -1,3 +1,4 @@
+import copy
 import unittest
 
 from timer_logic import PomodoroTimer, TimerConfig, SessionType
@@ -266,6 +267,18 @@ class TestPomodoroTimerCopyAndJson(unittest.TestCase):
             with self.assertRaises(ValueError):
                 PomodoroTimer.from_json(invalid)
 
+    def test_copy_module_support(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        t.start()
+        for _ in range(10):
+            t.tick()
+        shallow = copy.copy(t)
+        deep = copy.deepcopy(t)
+        self.assertEqual(shallow, t)
+        self.assertEqual(deep, t)
+        self.assertIsNot(shallow, t)
+        self.assertIsNot(deep, t)
+
 
 class TestPomodoroTimerStatusAndSkip(unittest.TestCase):
     def test_status_and_idle_helpers(self):
@@ -389,6 +402,23 @@ class TestPomodoroTimerResetSession(unittest.TestCase):
         self.assertTrue(t.is_running)
         self.assertFalse(t.is_paused)
         self.assertEqual(t.remaining_seconds, t.total_seconds)
+
+
+class TestPomodoroTimerToggle(unittest.TestCase):
+    def test_toggle_starts_paused_and_running_timers(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        self.assertTrue(t.is_idle)
+        t.toggle()
+        self.assertTrue(t.is_running)
+        self.assertFalse(t.is_paused)
+
+        t.toggle()
+        self.assertFalse(t.is_running)
+        self.assertTrue(t.is_paused)
+
+        t.toggle()
+        self.assertTrue(t.is_running)
+        self.assertFalse(t.is_paused)
 
 
 if __name__ == "__main__":
