@@ -302,12 +302,15 @@ class PomodoroTimer:
             remaining = 0
         elif remaining > total:
             remaining = total
+        completed = self.completed_work_sessions
+        if completed < 0:
+            completed = 0
         return {
             "config": asdict(self.config),
             "session_type": self.session_type.value,
             "remaining_seconds": remaining,
-            "completed_work_sessions": self.completed_work_sessions,
-            "is_running": self.is_running,
+            "completed_work_sessions": completed,
+            "is_running": self.is_running and not self.is_paused,
             "is_paused": self.is_paused,
         }
 
