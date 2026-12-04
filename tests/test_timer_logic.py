@@ -173,6 +173,15 @@ class TestPomodoroTimer(unittest.TestCase):
         restored = PomodoroTimer.from_dict(data)
         self.assertEqual(restored.session_type, SessionType.SHORT_BREAK)
 
+    def test_remaining_seconds_setter_clamps(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        t.remaining_seconds = 9999
+        self.assertEqual(t.remaining_seconds, t.total_seconds)
+        t.remaining_seconds = -5
+        self.assertEqual(t.remaining_seconds, 0)
+        with self.assertRaises(ValueError):
+            t.remaining_seconds = 1.5
+
 
 class TestPomodoroTimerAdvance(unittest.TestCase):
     def test_advance_progresses_without_completion(self):

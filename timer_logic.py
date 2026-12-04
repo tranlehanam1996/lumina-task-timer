@@ -67,6 +67,22 @@ class PomodoroTimer:
         return self.config.long_break_minutes * 60
 
     @property
+    def remaining_seconds(self) -> int:
+        """Seconds remaining in the current session (0 to total_seconds)."""
+        return self._remaining_seconds
+
+    @remaining_seconds.setter
+    def remaining_seconds(self, value: int) -> None:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("remaining_seconds must be an integer")
+        total = self.total_seconds
+        if value < 0:
+            value = 0
+        elif value > total:
+            value = total
+        self._remaining_seconds = value
+
+    @property
     def elapsed_seconds(self) -> int:
         """Seconds elapsed in the current session (0 to total_seconds)."""
         total = self.total_seconds
