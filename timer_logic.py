@@ -69,7 +69,13 @@ class PomodoroTimer:
     @property
     def remaining_seconds(self) -> int:
         """Seconds remaining in the current session (0 to total_seconds)."""
-        return self._remaining_seconds
+        total = self.total_seconds
+        value = self._remaining_seconds
+        if value < 0:
+            value = 0
+        elif value > total:
+            value = total
+        return value
 
     @remaining_seconds.setter
     def remaining_seconds(self, value: int) -> None:
@@ -81,6 +87,22 @@ class PomodoroTimer:
         elif value > total:
             value = total
         self._remaining_seconds = value
+
+    @property
+    def completed_work_sessions(self) -> int:
+        """Number of completed work sessions, never negative."""
+        value = self._completed_work_sessions
+        if value < 0:
+            return 0
+        return value
+
+    @completed_work_sessions.setter
+    def completed_work_sessions(self, value: int) -> None:
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError("completed_work_sessions must be an integer")
+        if value < 0:
+            value = 0
+        self._completed_work_sessions = value
 
     @property
     def elapsed_seconds(self) -> int:
