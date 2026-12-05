@@ -50,13 +50,65 @@ class PomodoroTimer:
             config = TimerConfig()
         if not isinstance(config, TimerConfig):
             raise ValueError("config must be a TimerConfig instance")
-        self.config = config
-        self.config.validate()
-        self.session_type = SessionType.WORK
+        config.validate()
+        self._config = config
+        self._session_type = SessionType.WORK
+        self._completed_work_sessions = 0
+        self._is_running = False
+        self._is_paused = False
         self.remaining_seconds = self.config.work_minutes * 60
-        self.completed_work_sessions = 0
-        self.is_running = False
-        self.is_paused = False
+
+    @property
+    def config(self) -> TimerConfig:
+        """The timer configuration (validated on assignment)."""
+        return self._config
+
+    @config.setter
+    def config(self, value: TimerConfig) -> None:
+        if not isinstance(value, TimerConfig):
+            raise ValueError("config must be a TimerConfig instance")
+        value.validate()
+        self._config = value
+
+    @property
+    def session_type(self) -> SessionType:
+        """The current session type."""
+        return self._session_type
+
+    @session_type.setter
+    def session_type(self, value: Any) -> None:
+        if isinstance(value, SessionType):
+            self._session_type = value
+            return
+        if isinstance(value, str):
+            try:
+                self._session_type = SessionType(value)
+            except ValueError as exc:
+                raise ValueError("session_type must be a valid SessionType") from exc
+            return
+        raise ValueError("session_type must be a SessionType")
+
+    @property
+    def is_running(self) -> bool:
+        """Whether the timer is currently running."""
+        return self._is_running
+
+    @is_running.setter
+    def is_running(self, value: bool) -> None:
+        if not isinstance(value, bool):
+            raise ValueError("is_running must be a boolean")
+        self._is_running = value
+
+    @property
+    def is_paused(self) -> bool:
+        """Whether the timer is currently paused."""
+        return self._is_paused
+
+    @is_paused.setter
+    def is_paused(self, value: bool) -> None:
+        if not isinstance(value, bool):
+            raise ValueError("is_paused must be a boolean")
+        self._is_paused = value
 
     @property
     def total_seconds(self) -> int:
