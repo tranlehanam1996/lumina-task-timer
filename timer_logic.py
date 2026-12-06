@@ -98,6 +98,8 @@ class PomodoroTimer:
         if not isinstance(value, bool):
             raise ValueError("is_running must be a boolean")
         self._is_running = value
+        if value:
+            self._is_paused = False
 
     @property
     def is_paused(self) -> bool:
@@ -109,6 +111,8 @@ class PomodoroTimer:
         if not isinstance(value, bool):
             raise ValueError("is_paused must be a boolean")
         self._is_paused = value
+        if value:
+            self._is_running = False
 
     @property
     def total_seconds(self) -> int:
