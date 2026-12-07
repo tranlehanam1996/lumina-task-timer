@@ -45,6 +45,8 @@ class TimerConfig:
 class PomodoroTimer:
     """A small state machine describing one Pomodoro timer instance."""
 
+    __hash__ = None
+
     def __init__(self, config: TimerConfig = None):
         if config is None:
             config = TimerConfig()
@@ -56,7 +58,7 @@ class PomodoroTimer:
         self._completed_work_sessions = 0
         self._is_running = False
         self._is_paused = False
-        self.remaining_seconds = self.config.work_minutes * 60
+        self.remaining_seconds = self.total_seconds
 
     @property
     def config(self) -> TimerConfig:
@@ -248,6 +250,12 @@ class PomodoroTimer:
             and self.is_paused == other.is_paused
         )
 
+    def __ne__(self, other: object) -> bool:
+        result = self.__eq__(other)
+        if result is NotImplemented:
+            return NotImplemented
+        return not result
+
     def __repr__(self) -> str:
         return (
             f"PomodoroTimer(config={self.config!r}, "
@@ -292,7 +300,7 @@ class PomodoroTimer:
         self.is_running = False
         self.is_paused = False
         self.session_type = SessionType.WORK
-        self.remaining_seconds = self.config.work_minutes * 60
+        self.remaining_seconds = self.total_seconds
         self.completed_work_sessions = 0
 
     def reset_session(self) -> None:
