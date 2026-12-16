@@ -26,6 +26,19 @@ class TestTimerConfig(unittest.TestCase):
         with self.assertRaises(ValueError):
             PomodoroTimer("not-a-config")
 
+    def test_direct_field_assignment_validates(self):
+        cfg = TimerConfig()
+        for invalid in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                cfg.work_minutes = invalid
+            with self.assertRaises(ValueError):
+                cfg.short_break_minutes = invalid
+            with self.assertRaises(ValueError):
+                cfg.long_break_minutes = invalid
+        for invalid in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                cfg.sessions_until_long_break = invalid
+
 
 class TestPomodoroTimer(unittest.TestCase):
     def test_initial_state(self):
@@ -428,6 +441,26 @@ class TestPomodoroTimerToggle(unittest.TestCase):
         t.toggle()
         self.assertTrue(t.is_running)
         self.assertFalse(t.is_paused)
+
+
+class TestPomodoroTimerFieldNormalization(unittest.TestCase):
+    def test_config_setter_validates_type(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        with self.assertRaises(ValueError):
+            t.config = "not-a-config"
+
+    def test_config_setter_clamps_remaining_seconds(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        t.session_type = SessionType.LONG_BREAK
+        t.remaining_seconds = t.total_seconds
+        t.config = TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=1)
+        self.assertEqual(t.remaining_seconds, 60)
+
+    def test_session_type_setter_clamps_remaining_seconds(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=2, short_break_minutes=1, long_break_minutes=2))
+        t.remaining_seconds = t.total_seconds
+        t.session_type = SessionType.SHORT_BREAK
+        self.assertEqual(t.remaining_seconds, 60)
 
 
 if __name__ == "__main__":

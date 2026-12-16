@@ -29,6 +29,20 @@ class TimerConfig:
     def __post_init__(self) -> None:
         self.validate()
 
+    def __setattr__(self, name: str, value: Any) -> None:
+        """Validate individual configuration fields as they are assigned."""
+        if name in ("work_minutes", "short_break_minutes", "long_break_minutes"):
+            if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                raise ValueError(f"{name} must be a positive integer")
+        elif name == "sessions_until_long_break":
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, int)
+                or value < 1
+            ):
+                raise ValueError("sessions_until_long_break must be a positive integer")
+        super().__setattr__(name, value)
+
     def validate(self) -> None:
         for name in ("work_minutes", "short_break_minutes", "long_break_minutes"):
             value = getattr(self, name)
@@ -71,6 +85,12 @@ class PomodoroTimer:
             raise ValueError("config must be a TimerConfig instance")
         value.validate()
         self._config = value
+        if hasattr(self, "_remaining_seconds"):
+            total = self.total_seconds
+            if self._remaining_seconds < 0:
+                self._remaining_seconds = 0
+            elif self._remaining_seconds > total:
+                self._remaining_seconds = total
 
     @property
     def session_type(self) -> SessionType:
@@ -81,14 +101,19 @@ class PomodoroTimer:
     def session_type(self, value: Any) -> None:
         if isinstance(value, SessionType):
             self._session_type = value
-            return
-        if isinstance(value, str):
+        elif isinstance(value, str):
             try:
                 self._session_type = SessionType(value)
             except ValueError as exc:
                 raise ValueError("session_type must be a valid SessionType") from exc
-            return
-        raise ValueError("session_type must be a SessionType")
+        else:
+            raise ValueError("session_type must be a SessionType")
+        if hasattr(self, "_remaining_seconds"):
+            total = self.total_seconds
+            if self._remaining_seconds < 0:
+                self._remaining_seconds = 0
+            elif self._remaining_seconds > total:
+                self._remaining_seconds = total
 
     @property
     def is_running(self) -> bool:
