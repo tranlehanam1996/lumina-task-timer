@@ -1,4 +1,6 @@
 import copy
+import os
+import tempfile
 import unittest
 
 from timer_logic import PomodoroTimer, TimerConfig, SessionType
@@ -461,6 +463,27 @@ class TestPomodoroTimerFieldNormalization(unittest.TestCase):
         t.remaining_seconds = t.total_seconds
         t.session_type = SessionType.SHORT_BREAK
         self.assertEqual(t.remaining_seconds, 60)
+
+
+class TestPomodoroTimerFileIO(unittest.TestCase):
+    def test_file_roundtrip(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        t.start()
+        for _ in range(15):
+            t.tick()
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "state.json")
+            t.to_file(path)
+            restored = PomodoroTimer.from_file(path)
+            self.assertEqual(restored, t)
+
+    def test_from_file_rejects_invalid_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "bad.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("{not json}")
+            with self.assertRaises(ValueError):
+                PomodoroTimer.from_file(path)
 
 
 if __name__ == "__main__":

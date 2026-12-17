@@ -515,3 +515,14 @@ class PomodoroTimer:
         except (TypeError, ValueError) as exc:
             raise ValueError("invalid timer state JSON") from exc
         return cls.from_dict(data)
+
+    def to_file(self, path: Any) -> None:
+        """Serialize this timer to a JSON file."""
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(self.to_json())
+
+    @classmethod
+    def from_file(cls, path: Any) -> "PomodoroTimer":
+        """Restore a timer from a JSON file produced by :meth:`to_file`."""
+        with open(path, "r", encoding="utf-8") as handle:
+            return cls.from_json(handle.read())
