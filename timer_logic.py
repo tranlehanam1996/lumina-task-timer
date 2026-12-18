@@ -518,11 +518,18 @@ class PomodoroTimer:
 
     def to_file(self, path: Any) -> None:
         """Serialize this timer to a JSON file."""
-        with open(path, "w", encoding="utf-8") as handle:
-            handle.write(self.to_json())
+        try:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(self.to_json())
+        except (OSError, TypeError) as exc:
+            raise ValueError("unable to write timer state file") from exc
 
     @classmethod
     def from_file(cls, path: Any) -> "PomodoroTimer":
         """Restore a timer from a JSON file produced by :meth:`to_file`."""
-        with open(path, "r", encoding="utf-8") as handle:
-            return cls.from_json(handle.read())
+        try:
+            with open(path, "r", encoding="utf-8") as handle:
+                payload = handle.read()
+        except (OSError, TypeError) as exc:
+            raise ValueError("unable to read timer state file") from exc
+        return cls.from_json(payload)
