@@ -521,7 +521,7 @@ class PomodoroTimer:
         try:
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write(self.to_json())
-        except (OSError, TypeError) as exc:
+        except (OSError, TypeError, ValueError) as exc:
             raise ValueError("unable to write timer state file") from exc
 
     @classmethod
@@ -530,6 +530,6 @@ class PomodoroTimer:
         try:
             with open(path, "r", encoding="utf-8") as handle:
                 payload = handle.read()
-        except (OSError, TypeError) as exc:
+        except (OSError, TypeError, ValueError) as exc:
             raise ValueError("unable to read timer state file") from exc
         return cls.from_json(payload)
