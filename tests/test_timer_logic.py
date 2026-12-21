@@ -138,6 +138,16 @@ class TestPomodoroTimer(unittest.TestCase):
         with self.assertRaises(ValueError):
             PomodoroTimer.from_dict(data)
 
+    def test_from_dict_accepts_timer_config(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        t.start()
+        for _ in range(15):
+            t.tick()
+        data = t.to_dict()
+        data["config"] = t.config
+        restored = PomodoroTimer.from_dict(data)
+        self.assertEqual(restored, t)
+
     def test_from_dict_rejects_non_mapping_state(self):
         with self.assertRaises(ValueError):
             PomodoroTimer.from_dict([])
