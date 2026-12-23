@@ -354,7 +354,7 @@ class PomodoroTimer:
         try:
             with open(path, "w", encoding="utf-8") as handle:
                 json.dump(self.to_dict(), handle)
-        except (OSError, TypeError, ValueError) as exc:
+        except (OSError, UnicodeError, TypeError, ValueError) as exc:
             raise ValueError(str(exc)) from exc
 
     @classmethod
@@ -374,7 +374,7 @@ class PomodoroTimer:
         try:
             config_raw = data.get("config", None)
             if isinstance(config_raw, TimerConfig):
-                config = config_raw
+                config = copy.copy(config_raw)
             elif isinstance(config_raw, dict):
                 config = TimerConfig(**config_raw)
             elif config_raw is None:
