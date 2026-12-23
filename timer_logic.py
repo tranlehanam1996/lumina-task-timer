@@ -291,6 +291,7 @@ class PomodoroTimer:
         if self.session_type == SessionType.WORK:
             self.completed_work_sessions += 1
         self.session_type = next_type
+        self.remaining_seconds = self.total_seconds
         self._is_running = False
         self._is_paused = False
 
