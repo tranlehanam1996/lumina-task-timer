@@ -92,6 +92,7 @@ class PomodoroTimer:
     def __init__(self, config):
         if not isinstance(config, TimerConfig):
             raise ValueError("config must be a TimerConfig instance")
+        config = copy.copy(config)
         config.validate()
         self._config = config
         self._session_type = SessionType.WORK
@@ -102,12 +103,13 @@ class PomodoroTimer:
 
     @property
     def config(self):
-        return self._config
+        return copy.copy(self._config)
 
     @config.setter
     def config(self, value):
         if not isinstance(value, TimerConfig):
             raise ValueError("config must be a TimerConfig instance")
+        value = copy.copy(value)
         value.validate()
         self._config = value
         self.remaining_seconds = self.remaining_seconds
