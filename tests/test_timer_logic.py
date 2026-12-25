@@ -86,6 +86,22 @@ class TestPomodoroTimer(unittest.TestCase):
         self.assertTrue(t.is_running)
         self.assertFalse(t.is_paused)
 
+    def test_stop_halts_without_pausing(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1))
+        t.start()
+        for _ in range(10):
+            t.tick()
+        before = t.remaining_seconds
+        completed_before = t.completed_work_sessions
+        session_before = t.session_type
+        t.stop()
+        self.assertFalse(t.is_running)
+        self.assertFalse(t.is_paused)
+        self.assertTrue(t.is_idle)
+        self.assertEqual(t.remaining_seconds, before)
+        self.assertEqual(t.completed_work_sessions, completed_before)
+        self.assertEqual(t.session_type, session_before)
+
     def test_reset(self):
         t = PomodoroTimer(TimerConfig(work_minutes=1))
         t.start()

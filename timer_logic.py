@@ -266,6 +266,10 @@ class PomodoroTimer:
             self._is_running = False
         self._is_paused = True
 
+    def stop(self):
+        self._is_running = False
+        self._is_paused = False
+
     def toggle(self):
         if self._is_running:
             self.pause()

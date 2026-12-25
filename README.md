@@ -9,7 +9,7 @@ Lumina Task Timer is a simple, distraction-free Pomodoro timer application desig
 - **Task Tracking**: Set a specific task to focus on and log completed sessions.
 - **Visual Feedback**: Color-coded timer based on the current session state and a real-time progress bar.
 - **Theme Support**: Toggle between light and dark modes for comfortable viewing.
-- **Simple Controls**: Start, Pause, and Reset functionality, including an Enter key shortcut to toggle the timer.
+- **Simple Controls**: Start, Pause, Stop, and Reset functionality, including an Enter key shortcut to toggle the timer.
 
 ## Installation
 
@@ -44,4 +44,4 @@ The Pomodoro state machine lives in `timer_logic.py` and has no GUI dependencies
 python -m unittest discover -s tests
 ```
 
-`PomodoroTimer` exposes `start`, `pause`, `toggle`, `reset`, `reset_session`, `restart`, `tick`, `advance`, `skip`, `progress`, `elapsed_seconds`, `elapsed_time`, `remaining_time`, `status`, `is_idle`, `is_work`, `is_break`, `is_short_break`, `is_long_break`, `next_session_type`, `copy`/`clone`, and serialization helpers (`to_dict`/`from_dict`, `to_json`/`from_json`, `to_file`/`from_file`).
+`PomodoroTimer` exposes `start`, `pause`, `stop`, `toggle`, `reset`, `reset_session`, `restart`, `tick`, `advance`, `skip`, `progress`, `elapsed_seconds`, `elapsed_time`, `remaining_time`, `status`, `is_idle`, `is_work`, `is_break`, `is_short_break`, `is_long_break`, `next_session_type`, `copy`/`clone`, and serialization helpers (`to_dict`/`from_dict`, `to_json`/`from_json`, `to_file`/`from_file`).
