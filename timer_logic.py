@@ -88,6 +88,13 @@ class TimerConfig:
                 f"sessions_until_long_break={self.sessions_until_long_break})")
 
 
+class _Progress(float):
+    """A float that can also be called, like a zero-argument method."""
+
+    def __call__(self):
+        return float(self)
+
+
 class PomodoroTimer:
     def __init__(self, config):
         if not isinstance(config, TimerConfig):
@@ -222,14 +229,14 @@ class PomodoroTimer:
     def progress(self):
         total = self.total_seconds
         if total <= 0:
-            return 0.0
+            return _Progress(0.0)
         remaining = self.remaining_seconds
         if remaining < 0:
             remaining = 0
         if remaining > total:
             remaining = total
         elapsed = total - remaining
-        return elapsed / total
+        return _Progress(elapsed / total)
 
     @property
     def elapsed_seconds(self):
