@@ -96,7 +96,9 @@ class _Progress(float):
 
 
 class PomodoroTimer:
-    def __init__(self, config):
+    def __init__(self, config=None):
+        if config is None:
+            config = TimerConfig()
         if not isinstance(config, TimerConfig):
             raise ValueError("config must be a TimerConfig instance")
         config = copy.copy(config)
@@ -165,9 +167,7 @@ class PomodoroTimer:
 
     @completed_work_sessions.setter
     def completed_work_sessions(self, value):
-        try:
-            value = int(value)
-        except (TypeError, ValueError):
+        if isinstance(value, bool) or not isinstance(value, int):
             raise ValueError("completed_work_sessions must be an integer")
         if value < 0:
             value = 0
