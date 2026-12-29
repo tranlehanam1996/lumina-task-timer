@@ -400,9 +400,7 @@ class PomodoroTimer:
             )
 
             completed = data.get("completed_work_sessions", 0)
-            try:
-                completed = int(completed)
-            except (TypeError, ValueError):
+            if isinstance(completed, bool) or not isinstance(completed, int):
                 raise ValueError("completed_work_sessions must be an integer")
             if completed < 0:
                 completed = 0
