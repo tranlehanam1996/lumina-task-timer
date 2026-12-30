@@ -271,7 +271,7 @@ class PomodoroTimer:
     def pause(self):
         if self._is_running:
             self._is_running = False
-        self._is_paused = True
+            self._is_paused = True
 
     def stop(self):
         self._is_running = False
