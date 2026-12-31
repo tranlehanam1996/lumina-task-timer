@@ -180,6 +180,8 @@ class PomodoroTimer:
     @is_running.setter
     def is_running(self, value):
         self._is_running = bool(value)
+        if self._is_running:
+            self._is_paused = False
 
     @property
     def is_paused(self):
@@ -188,6 +190,8 @@ class PomodoroTimer:
     @is_paused.setter
     def is_paused(self, value):
         self._is_paused = bool(value)
+        if self._is_paused:
+            self._is_running = False
 
     @property
     def is_idle(self):
