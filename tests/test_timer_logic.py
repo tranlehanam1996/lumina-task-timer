@@ -240,6 +240,14 @@ class TestPomodoroTimerAdvance(unittest.TestCase):
         self.assertEqual(t.session_type, SessionType.SHORT_BREAK)
         self.assertEqual(t.remaining_seconds, t.total_seconds)
 
+    def test_advance_completes_when_no_remaining_time(self):
+        t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
+        t.start()
+        t.remaining_seconds = 0
+        self.assertEqual(t.advance(0), 1)
+        self.assertFalse(t.is_running)
+        self.assertEqual(t.session_type, SessionType.SHORT_BREAK)
+
     def test_advance_paused_or_stopped_is_unchanged(self):
         t = PomodoroTimer(TimerConfig(work_minutes=1, short_break_minutes=1, long_break_minutes=2))
         t.start()

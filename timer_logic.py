@@ -331,9 +331,7 @@ class PomodoroTimer:
             raise ValueError("seconds must be a non-negative integer")
         if not self._is_running:
             return 0
-        if seconds == 0:
-            return 0
-        if seconds >= self.remaining_seconds or self.remaining_seconds <= 0:
+        if self.remaining_seconds <= 0 or seconds >= self.remaining_seconds:
             self._complete_session()
             return 1
         self.remaining_seconds -= seconds
